@@ -1,0 +1,183 @@
+﻿@page
+@using Fourth_class.Pages.Module;
+@model Fourth_class.Pages.EmployerModel
+@{
+    ViewData["Title"] = "Система контролю співробітників залізничної станції";
+    
+}
+<p class="error"></p>
+<form class="employer-form" action="?handler=AddOrUpdate" method="post">
+    @Html.AntiForgeryToken()
+    <input id="employer-id" type="hidden" asp-for="CurrentEmployer.Id" />
+    <input id="employer-first_name" type="text" asp-for="CurrentEmployer.Last_Name" placeholder="Ім`я"/>
+    <input id="employer-last_name" type="text" asp-for="CurrentEmployer.Middle_Name" placeholder="Прізвище" />
+    <input id="employer-middle_name" type="text" asp-for="CurrentEmployer.Brigade" placeholder="По-Батькові" />
+    <select id="employer-gender" asp-for="CurrentEmployer.Gender" placeholder="Гендер">
+        <option>Чоловік</option>
+        <option>Жінка</option>
+        <option>Інше</option>
+    </select>
+    <input id="employer-birthday" type="date" asp-for="CurrentEmployer.Birthday" placeholder="День народження" />
+    <input id="employer-height" type="number" asp-for="CurrentEmployer.Height" placeholder="Висота" />
+    <input id="employer-position" type="text" asp-for="CurrentEmployer.Position" placeholder="Посада" />
+    <input id="employer-department" type="text" asp-for="CurrentEmployer.Department" placeholder="Відділ" />
+    <input id="employer-hired" type="date" asp-for="CurrentEmployer.Hired" placeholder="День приймання на роботу" />
+    <input id="employer-salary" type="number" asp-for="CurrentEmployer.Salary" placeholder="Заробітна плата" />
+    <input id="employer-children" type="number" asp-for="CurrentEmployer.Children" placeholder="Діти" />
+    <button id="btn-product" type="submit" class="btn btn-success">
+        Додати
+    </button>
+</form>
+
+<div class="filter">
+    <h2>Фільтри</h2>
+    <div>
+        <p>Відділ</p>
+        <input type="text" />
+    </div>
+    <div>
+        <p>Посада</p>
+        <input type="text" />
+    </div>
+    <div>
+        <p>Заробітна плата</p>
+        <input type="number" />
+    </div>
+    <div>
+        <p>Гендер</p>
+        <select>
+            <option>Чоловік</option>
+            <option>Жінка</option>
+            <option>Інше</option>
+        </select>
+    </div>
+    <div>
+        <p>Зріст</p>
+        <input type="number" />
+    </div>
+</div>
+<ul>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th scope="col">#</th>
+                <th scope="col">ПІБ</th>
+                <th scope="col">Гендер</th>
+                <th scope="col">Дата народження</th>
+                <th scope="col">Зріст</th>
+                <th scope="col">Діти</th>
+                <th scope="col">Відділ</th>
+                <th scope="col">Посада</th>
+                <th scope="col">Прийманий на роботу</th>
+                <th scope="col">Заробітна плата</th>
+                <th scope="col">Дії</th>
+            </tr>
+        </thead>
+        @foreach (Employer employer in Model.Employers)
+        {
+            <tbody>
+                <tr>
+                    <th scope="row">@(employer.Id)</th>
+                    <td>@(employer.First_Name) @(employer.Last_Name) @(employer.Middle_Name)</td>
+                    @{
+                        if(employer.Gender == "Чоловік")
+                        {
+                            <td><p class="Male">Ч</p></td>
+                        }
+                        else if (employer.Gender == "Жінка")
+                        {
+                            <td><p class="Female">Ж</p></td>
+                        }
+                        else if (employer.Gender == "Інше")
+                        {
+                            <td><p class="Other">?</p></td>
+                        }
+                    }
+                    <td>@(employer.Birthday)</td>
+                    <td>@(employer.Height)</td>
+                    <td>@(employer.Children == 0 ? "Немає" : employer.Children)</td>
+                    <td>@(employer.Department)</td>
+                    <td>@(employer.Position)</td>
+                    <td>@(employer.Hired)</td>
+                    <td>@(employer.Salary) грн</td>
+                    <td>
+                        <button class="btn btn-danger delete-product"
+                                data-id="@employer.Id">
+                            Видалити
+                        </button>
+                        <button class="btn btn-dark edit-product"
+                                data-id="@employer.Id">
+                            Редагувати
+                        </button>
+                    </td>
+                </tr>
+            </tbody>
+
+        }
+    </table>
+</ul>
+
+@section Scripts {
+    <script>
+        const token = document.querySelector(
+            'input[name="__RequestVerificationToken"]'
+        ).value;
+
+        document.querySelectorAll("button.delete-product")
+            .forEach(button => {
+                button.addEventListener("click", ()=>{
+                    const productId = button.getAttribute("data-id");
+                    fetch(`?handler=Delete&id=${productId}`,{
+                        method: "POST",
+                        headers: {
+                            "RequestVerificationToken": token
+                        }
+                    }).then(()=>{ location.replace("/Employers"); })
+
+                })
+            });
+
+        document.querySelectorAll("button.edit-product")
+            .forEach(button => {
+                button.addEventListener("click", ()=>{
+                    const id = button.getAttribute("data-id");
+                    const first_name = button.getAttribute("data-first_name");
+                    const last_name = button.getAttribute("data-last_name");
+                    const middle_name = button.getAttribute("data-middle_name");
+                    const brigade = button.getAttribute("data-brigade");
+                    const gender = button.getAttribute("data-gender");
+                    const birthday = button.getAttribute("data-birthday");
+                    const height = button.getAttribute("data-height");
+                    const position = button.getAttribute("data-position");
+                    const department = button.getAttribute("data-department");
+                    const hired = button.getAttribute("data-hired");
+                    const salary = button.getAttribute("data-salary");
+                    const children = button.getAttribute("data-children");
+
+                    document.getElementById("employer-id").value = id;
+                    document.getElementById("employer-first_name").value = first_name;
+                    document.getElementById("employer-last_name").value = last_name;
+                    document.getElementById("employer-middle_name").value = middle_name;
+                    document.getElementById("employer-brigade").value = brigade;
+                    document.getElementById("employer-gender").value = gender;
+                    document.getElementById("employer-birthday").value = birthday;
+                    document.getElementById("employer-height").value = height;
+                    document.getElementById("employer-position").value = position;
+                    document.getElementById("employer-department").value = department;
+                    document.getElementById("employer-hired").value = hired;
+                    document.getElementById("employer-salary").value = salary;
+                    document.getElementById("employer-children").value = children;
+
+                    document.getElementById("btn-product").innerText = "Зберегти";
+
+                    fetch(`?handler=Update&id=${productId}`,{
+                        method: "POST",
+                        headers: {
+                            "RequestVerificationToken": token
+                        }
+                    }).then(()=>{ location.replace("/Employers"); })
+                });
+            });
+    </script>
+}
