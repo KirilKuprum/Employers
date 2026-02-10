@@ -9,9 +9,9 @@
 <form class="employer-form" action="?handler=AddOrUpdate" method="post">
     @Html.AntiForgeryToken()
     <input id="employer-id" type="hidden" asp-for="CurrentEmployer.Id" />
-    <input id="employer-first_name" type="text" asp-for="CurrentEmployer.Last_Name" placeholder="Ім`я"/>
-    <input id="employer-last_name" type="text" asp-for="CurrentEmployer.Middle_Name" placeholder="Прізвище" />
-    <input id="employer-middle_name" type="text" asp-for="CurrentEmployer.Brigade" placeholder="По-Батькові" />
+    <input id="employer-first_name" type="text" asp-for="CurrentEmployer.First_Name" placeholder="Ім`я"/>
+    <input id="employer-last_name" type="text" asp-for="CurrentEmployer.Last_Name" placeholder="Прізвище" />
+    <input id="employer-middle_name" type="text" asp-for="CurrentEmployer.Middle_Name" placeholder="По-Батькові" />
     <select id="employer-gender" asp-for="CurrentEmployer.Gender" placeholder="Гендер">
         <option>Чоловік</option>
         <option>Жінка</option>
@@ -33,19 +33,19 @@
     <h2>Фільтри</h2>
     <div>
         <p>Відділ</p>
-        <input type="text" />
+        <input type="text" id="filter-department" />
     </div>
     <div>
         <p>Посада</p>
-        <input type="text" />
+        <input type="text" id="filter-position" />
     </div>
     <div>
         <p>Заробітна плата</p>
-        <input type="number" />
+        <input type="number" id="filter-salary" />
     </div>
     <div>
         <p>Гендер</p>
-        <select>
+        <select id="filter-gender">
             <option>Чоловік</option>
             <option>Жінка</option>
             <option>Інше</option>
@@ -53,8 +53,10 @@
     </div>
     <div>
         <p>Зріст</p>
-        <input type="number" />
+        <input type="number" id="filter-height" />
     </div>
+    <button id="btn-filter">Фільтрувати</button>
+    <button id="btn-reset">Скинути</button>
 </div>
 <ul>
 
@@ -94,12 +96,12 @@
                             <td><p class="Other">?</p></td>
                         }
                     }
-                    <td>@(employer.Birthday)</td>
+                    <td>@(employer.Birthday) (@(employer.RealBirthday) років)</td>
                     <td>@(employer.Height)</td>
                     <td>@(employer.Children == 0 ? "Немає" : employer.Children)</td>
                     <td>@(employer.Department)</td>
                     <td>@(employer.Position)</td>
-                    <td>@(employer.Hired)</td>
+                    <td>@(employer.Hired) (@(employer.RealHired) років)</td>
                     <td>@(employer.Salary) грн</td>
                     <td>
                         <button class="btn btn-danger delete-product"
@@ -123,7 +125,26 @@
         const token = document.querySelector(
             'input[name="__RequestVerificationToken"]'
         ).value;
+        document.querySelector(".employer-form").addEventListener("submit",function(e){
+            e.preventDefault();
+            const formData = new FormData(this);
 
+            fetch("?handler=AddOrUpdate", {
+                method: "POST",
+                headers: {
+                    "RequestVerificationToken": token
+                },
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if(data.success){
+                    location.replace("/Employers");
+                } else {
+                    document.querySelector("p.error").innerText = data.error;
+                }
+            });
+        });
         document.querySelectorAll("button.delete-product")
             .forEach(button => {
                 button.addEventListener("click", ()=>{
@@ -170,7 +191,7 @@
                     document.getElementById("employer-children").value = children;
 
                     document.getElementById("btn-product").innerText = "Зберегти";
-
+                    document.querySelector("p.error").innerText = "";
                     fetch(`?handler=Update&id=${productId}`,{
                         method: "POST",
                         headers: {
@@ -179,5 +200,52 @@
                     }).then(()=>{ location.replace("/Employers"); })
                 });
             });
+        function showAllRows() 
+        {
+           document.querySelectorAll(".table tbody tr").forEach(row => row.style.display = "");
+        }
+        document.getElementById("btn-filter").addEventListener("click", function(e){
+            e.preventDefault();
+
+            const filterDepartment = document.getElementById("filter-department").value.toLowerCase();
+            const filterPosition = document.getElementById("filter-position").value.toLowerCase();
+            const filterGender = document.getElementById("filter-gender").value;
+            const filterHeight = document.getElementById("filter-height").value;
+            const filterSalary = document.getElementById("filter-salary").value;
+
+            const rows = document.querySelectorAll(".table tbody tr");
+
+            rows.forEach(row => {
+                const rowDepartment = row.cells[6].innerText.toLowerCase();
+                const rowPosition = row.cells[7].innerText.toLowerCase();
+                const rowGender = row.cells[2].innerText; 
+                const rowHeight = parseInt(row.cells[4].innerText);
+                const rowSalary = parseInt(row.cells[9].innerText);
+
+                let show = true;
+
+                if(filterDepartment && !rowDepartment.includes(filterDepartment)) show = false;
+
+                if(filterPosition && !rowPosition.includes(filterPosition)) show = false;
+
+                if(filterGender && rowGender !== filterGender.charAt(0)) show = false;
+
+                if(!isNaN(filterHeight) && (rowHeight < filterHeight - 1 || rowHeight > filterHeight + 1)) show = false;
+
+                if(!isNaN(filterSalary) && (rowSalary < filterSalary - 1 || rowSalary > filterSalary + 1)) show = false;
+
+                row.style.display = show ? "" : "none";
+            });
+        });
+
+        document.getElementById("btn-reset").addEventListener("click", function(e){
+            e.preventDefault();
+            document.getElementById("filter-department").value = "";
+            document.getElementById("filter-position").value = "";
+            document.getElementById("filter-gender").value = "";
+            document.getElementById("filter-height").value = "";
+            document.getElementById("filter-salary").value = "";
+            showAllRows();
+        });
     </script>
 }

@@ -26,7 +26,7 @@ namespace Fourth_class.Pages.Service
                 return false;
             foundEmployer.First_Name = employer.First_Name;
             foundEmployer.Last_Name = employer.Last_Name;
-            foundEmployer.Last_Name = employer.Last_Name;
+            foundEmployer.Middle_Name = employer.Middle_Name;
             foundEmployer.Brigade = employer.Brigade;
             foundEmployer.Gender = employer.Gender;
             foundEmployer.Birthday = employer.Birthday;
