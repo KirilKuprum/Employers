@@ -48,7 +48,7 @@
         <select id="filter-gender">
             <option>Чоловік</option>
             <option>Жінка</option>
-            <option>Інше</option>
+            <option value="">Інше</option>
         </select>
     </div>
     <div>
@@ -65,6 +65,7 @@
             <tr>
                 <th scope="col">#</th>
                 <th scope="col">ПІБ</th>
+                <th scope="col">Мед. огляд</th>
                 <th scope="col">Гендер</th>
                 <th scope="col">Дата народження</th>
                 <th scope="col">Зріст</th>
@@ -76,12 +77,23 @@
                 <th scope="col">Дії</th>
             </tr>
         </thead>
+        <tbody>
         @foreach (Employer employer in Model.Employers)
         {
-            <tbody>
                 <tr>
                     <th scope="row">@(employer.Id)</th>
                     <td>@(employer.First_Name) @(employer.Last_Name) @(employer.Middle_Name)</td>
+                     @{
+                         bool hasExam = Model.MedicalExams.Any(m => m.EmployerId == employer.Id);
+                          if (hasExam)
+                          {
+                            <td><span style="color: green; font-weight: bold;">Так</span></td>
+                          }
+                         else
+                         {
+                            <td><span style="color: red; font-weight: bold;">Ні</span></td>
+                         }
+                    }
                     @{
                         if(employer.Gender == "Чоловік")
                         {
@@ -109,14 +121,25 @@
                             Видалити
                         </button>
                         <button class="btn btn-dark edit-product"
-                                data-id="@employer.Id">
+                                data-id="@employer.Id"
+                                data-first_name="@employer.First_Name"
+                                data-last_name="@employer.Last_Name"
+                                data-middle_name="@employer.Middle_Name"
+                                data-gender="@employer.Gender"
+                                data-birthday="@employer.Birthday"
+                                data-height="@employer.Height"
+                                data-position="@employer.Position"
+                                data-department="@employer.Department"
+                                data-hired="@employer.Hired"
+                                data-salary="@employer.Salary"
+                                data-children="@employer.Children">
                             Редагувати
                         </button>
+
                     </td>
                 </tr>
-            </tbody>
-
         }
+        </tbody>
     </table>
 </ul>
 
@@ -166,7 +189,6 @@
                     const first_name = button.getAttribute("data-first_name");
                     const last_name = button.getAttribute("data-last_name");
                     const middle_name = button.getAttribute("data-middle_name");
-                    const brigade = button.getAttribute("data-brigade");
                     const gender = button.getAttribute("data-gender");
                     const birthday = button.getAttribute("data-birthday");
                     const height = button.getAttribute("data-height");
@@ -180,7 +202,6 @@
                     document.getElementById("employer-first_name").value = first_name;
                     document.getElementById("employer-last_name").value = last_name;
                     document.getElementById("employer-middle_name").value = middle_name;
-                    document.getElementById("employer-brigade").value = brigade;
                     document.getElementById("employer-gender").value = gender;
                     document.getElementById("employer-birthday").value = birthday;
                     document.getElementById("employer-height").value = height;
@@ -200,43 +221,43 @@
                     }).then(()=>{ location.replace("/Employers"); })
                 });
             });
-        function showAllRows() 
-        {
-           document.querySelectorAll(".table tbody tr").forEach(row => row.style.display = "");
-        }
         document.getElementById("btn-filter").addEventListener("click", function(e){
             e.preventDefault();
 
-            const filterDepartment = document.getElementById("filter-department").value.toLowerCase();
-            const filterPosition = document.getElementById("filter-position").value.toLowerCase();
+            const filterDepartment = document.getElementById("filter-department").value.toLowerCase().trim();
+            const filterPosition = document.getElementById("filter-position").value.toLowerCase().trim();
             const filterGender = document.getElementById("filter-gender").value;
-            const filterHeight = document.getElementById("filter-height").value;
-            const filterSalary = document.getElementById("filter-salary").value;
+            const filterHeight = parseInt(document.getElementById("filter-height").value);
+            const filterSalary = parseInt(document.getElementById("filter-salary").value);
 
             const rows = document.querySelectorAll(".table tbody tr");
 
             rows.forEach(row => {
-                const rowDepartment = row.cells[6].innerText.toLowerCase();
-                const rowPosition = row.cells[7].innerText.toLowerCase();
-                const rowGender = row.cells[2].innerText; 
-                const rowHeight = parseInt(row.cells[4].innerText);
-                const rowSalary = parseInt(row.cells[9].innerText);
 
-                let show = true;
+                const rowDepartment = row.cells[7].innerText.toLowerCase().trim(); 
+                const rowPosition = row.cells[8].innerText.toLowerCase().trim();   
+                const rowGender = row.cells[3].innerText.trim();                   
+                const rowHeight = parseInt(row.cells[5].innerText);                
+                const rowSalary = parseInt(row.cells[10].innerText.replace(" грн","").trim()); 
 
-                if(filterDepartment && !rowDepartment.includes(filterDepartment)) show = false;
+                let show = false;
 
-                if(filterPosition && !rowPosition.includes(filterPosition)) show = false;
+                if(filterDepartment && !rowDepartment.includes(filterDepartment)) show = true;
+                if(filterPosition && !rowPosition.includes(filterPosition)) show = true;
 
-                if(filterGender && rowGender !== filterGender.charAt(0)) show = false;
+                if(filterGender){
+                    if(filterGender === "Чоловік" && rowGender !== "Ч") show = true;
+                    if(filterGender === "Жінка" && rowGender !== "Ж") show = true;
+                    if(filterGender === "Інше" && rowGender !== "?") show = true;
+                }
 
-                if(!isNaN(filterHeight) && (rowHeight < filterHeight - 1 || rowHeight > filterHeight + 1)) show = false;
-
-                if(!isNaN(filterSalary) && (rowSalary < filterSalary - 1 || rowSalary > filterSalary + 1)) show = false;
+                if(!isNaN(filterHeight) && rowHeight !== filterHeight) show = true;
+                if(!isNaN(filterSalary) && rowSalary !== filterSalary) show = true;
 
                 row.style.display = show ? "" : "none";
             });
         });
+
 
         document.getElementById("btn-reset").addEventListener("click", function(e){
             e.preventDefault();
@@ -245,7 +266,7 @@
             document.getElementById("filter-gender").value = "";
             document.getElementById("filter-height").value = "";
             document.getElementById("filter-salary").value = "";
-            showAllRows();
+            document.querySelectorAll(".table tbody tr").forEach(row => row.style.display = "");
         });
     </script>
 }

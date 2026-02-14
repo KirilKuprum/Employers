@@ -24,4 +24,10 @@
         public int Children { get; set; } = 0;
 
     }
+    public class MedicalExam
+    {
+        public int Id { get; set; }
+        public int EmployerId { get; set; } 
+        public string ExamDate { get; set; } 
+    }
 }

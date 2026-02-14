@@ -9,6 +9,7 @@ namespace Fourth_class.Pages
         private readonly EmployerService _employers;
 
         public List<Employer> Employers => _employers.GetAll();
+        public List<MedicalExam> MedicalExams => MedicalExamsModel._exams;
         [BindProperty]
         public Employer CurrentEmployer { get; set; } = new Employer();
         public EmployerModel(EmployerService employers)
@@ -59,7 +60,15 @@ namespace Fourth_class.Pages
                     errorMsg = "Дата приймання на роботу не може бути у майбутньому!";
                     return new JsonResult(new { success, error = errorMsg });
                 }
+                DateTime birthDate = DateTime.Parse(CurrentEmployer.Birthday);
+                DateTime hireDate = DateTime.Parse(CurrentEmployer.Hired);
 
+                if (birthDate.AddYears(18) > hireDate)
+                {
+                    success = false;
+                    errorMsg = "Робітник повинен бути повнолітнім!";
+                    return new JsonResult(new { success, error = errorMsg });
+                }
                 if (CurrentEmployer.Id == 0)
                 {
                     _employers.Add(CurrentEmployer);

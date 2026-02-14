@@ -1,0 +1,79 @@
+﻿@page
+@using Fourth_class.Pages.Module
+@model Fourth_class.Pages.MedicalExamsModel
+@{
+    ViewData["Title"] = "Облік медичних оглядів";
+}
+
+<h2>Журнал медичних оглядів</h2>
+<p class="error"></p>
+<form method="post" class="medical-form">
+    <div class="row">
+        <div class="col">
+            <select asp-for="NewExam.EmployerId" class="form-control">
+                @foreach (var emp in Model.Employers)
+                {
+                    <option value="@emp.Id">@emp.Last_Name @emp.First_Name @emp.Middle_Name</option>
+                }
+            </select>
+        </div>
+        <div class="col">
+            <input type="date" asp-for="NewExam.ExamDate" class="form-control" />
+        </div>
+        <div class="col align-self-end">
+            <button type="submit" class="btn btn-primary">Додати запис</button>
+        </div>
+    </div>
+</form>
+
+<hr />
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>ПІБ Працівника</th>
+            <th>Дата огляду</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var exam in Model.Exams)
+        {
+            var employer = Model.Employers.FirstOrDefault(e => e.Id == exam.EmployerId);
+            <tr>
+                <td>@exam.Id</td>
+                <td>@(employer != null ? $"{employer.Last_Name} {employer.First_Name} {employer.Middle_Name}" : "Видалений працівник")</td>
+                <td>@exam.ExamDate</td>
+            </tr>
+        }
+    </tbody>
+</table>
+@section Scripts {
+    <script>
+        const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+        document.querySelector(".medical-form").addEventListener("submit", function (e) {
+            e.preventDefault(); 
+
+            const formData = new FormData(this);
+            const errorElement = document.querySelector("p.error");
+            errorElement.innerText = "";
+
+            fetch("", { 
+                method: "POST",
+                headers: {
+                    "RequestVerificationToken": token
+                },
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if(data.success){
+                    location.replace("/MedicalExams");
+                } else {
+                    document.querySelector("p.error").innerText = data.error;
+                }
+            });
+        });
+    </script>
+}
